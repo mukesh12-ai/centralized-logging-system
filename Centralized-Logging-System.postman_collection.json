@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "Centralized Logging System",
+    "_postman_id": "c2ff992f-98f3-4df4-bd32-a412f90c7abc",
+    "description": "Postman collection for Log-Server, Log-Collector, and Log-Clients",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Log Server",
+      "item": [
+        {
+          "name": "GET Logs (All)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/logs",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["logs"]
+            }
+          }
+        },
+        {
+          "name": "GET Logs (Filtered - username)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/logs?username=mukesh",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["logs"],
+              "query": [
+                { "key": "username", "value": "mukesh" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Logs (Filtered - severity)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/logs?level=ERROR",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["logs"],
+              "query": [
+                { "key": "level", "value": "ERROR" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/metrics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["metrics"]
+            }
+          }
+        },
+        {
+          "name": "POST Ingest Log",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timestamp\": \"2025-11-09T12:00:00Z\",\n  \"event.category\": \"login.audit\",\n  \"event.source.type\": \"system\",\n  \"username\": \"mukesh\",\n  \"hostname\": \"host1\",\n  \"severity\": \"INFO\",\n  \"service\": \"auth\",\n  \"raw.message\": \"User mukesh logged in\",\n  \"is.blacklisted\": false\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8083/ingest",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["ingest"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Log Collector",
+      "item": [
+        {
+          "name": "POST TCP Fallback Ingest",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "text/plain" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"mukesh\",\"hostname\":\"pc\",\"severity\":\"INFO\",\"service\":\"login\",\"message\":\"Login event\"}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/ingest-tcp-fallback",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["ingest-tcp-fallback"]
+            }
+          }
+        },
+        {
+          "name": "GET Collector Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/metrics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["metrics"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Log Client",
+      "item": [
+        {
+          "name": "GET Linux Client Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "GET Windows Client Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8084/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8084",
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

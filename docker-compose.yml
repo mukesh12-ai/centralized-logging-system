@@ -1,0 +1,71 @@
+version: "3.9"
+
+services:
+  log-server:
+    build:
+      context: ./log-server
+      dockerfile: Dockerfile
+    container_name: log-server
+    environment:
+      PORT: 8083
+      STORAGE_DIR: /data
+      STORAGE_FILE: logs.jsonl
+    volumes:
+      - logdata:/data
+    ports:
+      - "8083:8083"
+
+  log-collector:
+    build:
+      context: ./log-collector
+      dockerfile: Dockerfile
+    container_name: log-collector
+    environment:
+      PORT: 8082
+      TCP_PORT: 9000
+      CENTRAL_INGEST_URL: http://log-server:8083/ingest
+      BLACKLIST: root,admin,192.168.1.10
+    depends_on:
+      - log-server
+    ports:
+      - "8082:8082"
+      - "9000:9000"
+
+  log-client-linux:
+    build:
+      context: ./log-client
+      dockerfile: Dockerfile
+    container_name: log-client-linux
+    environment:
+      PORT: 8081
+      COLLECTOR_TCP_HOST: log-collector
+      COLLECTOR_TCP_PORT: 9000
+      COLLECTOR_HTTP_URL: http://log-collector:8082/ingest-tcp-fallback
+      OS_TYPE: linux
+      CATEGORIES: login.audit,logout.audit
+      INSTANCE_ID: client-linux-1
+      INTERVAL_MIN: 1000
+      INTERVAL_MAX: 2000
+    depends_on:
+      - log-collector
+
+  log-client-windows:
+    build:
+      context: ./log-client
+      dockerfile: Dockerfile
+    container_name: log-client-windows
+    environment:
+      PORT: 8084
+      COLLECTOR_TCP_HOST: log-collector
+      COLLECTOR_TCP_PORT: 9000
+      COLLECTOR_HTTP_URL: http://log-collector:8082/ingest-tcp-fallback
+      OS_TYPE: windows
+      CATEGORIES: login.audit,logout.audit
+      INSTANCE_ID: client-windows-1
+      INTERVAL_MIN: 1000
+      INTERVAL_MAX: 2000
+    depends_on:
+      - log-collector
+
+volumes:
+  logdata:

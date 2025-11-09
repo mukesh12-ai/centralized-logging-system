@@ -1,0 +1,16 @@
+target/
+.idea/
+.iml
+*.log
+*.class
+*.DS_Store
+*/.DS_Store
+out/
+build/
+dist/
+node_modules/
+*.tmp
+*.swp
+.env
+logs/
+/data/
